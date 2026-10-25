@@ -1,0 +1,10 @@
+sqlalchemy
+psycopg2-binary
+requests
+feedparser
+beautifulsoup4
+python-dotenv
+openai
+pydantic
+youtube-transcript-api
+ipykernel --dev
