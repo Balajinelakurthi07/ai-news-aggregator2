@@ -10,3 +10,5 @@ youtube-transcript-api
 ipykernel 
 docling
 psycopg 
+google-genai
+markdown

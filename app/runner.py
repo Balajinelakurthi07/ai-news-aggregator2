@@ -1,8 +1,13 @@
 from typing import List
+# pyrefly: ignore[missing-import]
 from .config import YOUTUBE_CHANNELS
-from .scrapers.youtube import YouTubeScraper, ChannelVideo
-from .scrapers.openai import OpenAIScraper, OpenAIArticle
-from .scrapers.anthropic import AnthropicScraper, AnthropicArticle
+# pyrefly: ignore[missing-import]
+from .scrapers.youtube import YouTubeScraper
+# pyrefly: ignore[missing-import]
+from .scrapers.openai import OpenAIScraper
+# pyrefly: ignore[missing-import]
+from .scrapers.anthropic import AnthropicScraper
+# pyrefly: ignore[missing-import]
 from .database.repository import Repository
 
 
