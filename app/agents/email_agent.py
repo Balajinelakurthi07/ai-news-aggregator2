@@ -47,7 +47,19 @@ class EmailDigestResponse(BaseModel):
         for article in self.articles:
             markdown += f"## {article.title}\n\n"
             markdown += f"{article.summary}\n\n"
-            markdown += f"[Read more →]({article.url})\n\n"
+            
+            # YouTube video preview if applicable
+            video_id = None
+            if "youtube.com" in article.url or "youtu.be" in article.url:
+                match = re.search(r"(?:v=|\/)([0-9A-Za-z_-]{11})", article.url)
+                if match:
+                    video_id = match.group(1)
+            
+            if video_id:
+                markdown += f"[![Watch Video](https://img.youtube.com/vi/{video_id}/hqdefault.jpg)]({article.url})\n\n"
+                markdown += f"[▶ Watch on YouTube →]({article.url})\n\n"
+            else:
+                markdown += f"[Read more →]({article.url})\n\n"
             markdown += "---\n\n"
         
         return markdown

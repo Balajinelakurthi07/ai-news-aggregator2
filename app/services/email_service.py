@@ -154,7 +154,27 @@ def digest_to_html(digest_response) -> str:
         html_parts.append(f'<h3>{html.escape(article.title)}</h3>')
         summary_html = markdown.markdown(article.summary, extensions=['extra', 'nl2br'])
         html_parts.append(f'<div>{summary_html}</div>')
-        html_parts.append(f'<p><a href="{html.escape(article.url)}" class="article-link">Read more →</a></p>')
+        
+        # YouTube video preview thumbnail if applicable
+        video_id = None
+        if "youtube.com" in article.url or "youtu.be" in article.url:
+            match = re.search(r"(?:v=|\/)([0-9A-Za-z_-]{11})", article.url)
+            if match:
+                video_id = match.group(1)
+        
+        if video_id:
+            video_preview = f"""
+            <div style="margin: 12px 0;">
+                <a href="{html.escape(article.url)}" target="_blank" style="display: block; text-decoration: none;">
+                    <img src="https://img.youtube.com/vi/{video_id}/hqdefault.jpg" alt="{html.escape(article.title)}" style="width: 100%; max-width: 460px; height: auto; border-radius: 8px; border: 1px solid #e5e5e5; display: block;" />
+                </a>
+            </div>
+            """
+            html_parts.append(video_preview)
+            html_parts.append(f'<p><a href="{html.escape(article.url)}" class="article-link">▶ Watch on YouTube →</a></p>')
+        else:
+            html_parts.append(f'<p><a href="{html.escape(article.url)}" class="article-link">Read more →</a></p>')
+            
         html_parts.append('<hr>')
     
     html_content = '\n'.join(html_parts)
