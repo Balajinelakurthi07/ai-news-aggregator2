@@ -58,6 +58,10 @@ target/
 
 # DotEnv configuration
 .env
+.env.*
+*.env
+app/.env
+**/.env
 
 # Database
 *.db
