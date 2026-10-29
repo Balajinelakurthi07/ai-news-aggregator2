@@ -4,8 +4,6 @@ import feedparser
 import requests
 
 from html_to_markdown import convert
-
-from docling.document_converter import DocumentConverter
 from pydantic import BaseModel
 
 
@@ -25,7 +23,6 @@ class AnthropicScraper:
             "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_research.xml",
             "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml",
         ]
-        self.converter = DocumentConverter()
 
     def get_articles(self, hours: int = 24) -> List[AnthropicArticle]:
         now = datetime.now(timezone.utc)
