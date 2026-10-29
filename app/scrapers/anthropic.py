@@ -1,6 +1,10 @@
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 import feedparser
+import requests
+
+from html_to_markdown import convert
+
 from docling.document_converter import DocumentConverter
 from pydantic import BaseModel
 
@@ -54,13 +58,17 @@ class AnthropicScraper:
                         ))
         
         return articles
-
     def url_to_markdown(self, url: str) -> Optional[str]:
         try:
-            result = self.converter.convert(url)
-            return result.document.export_to_markdown()
+            response = requests.get(
+                url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30
+            )
+            response.raise_for_status()
+            html = response.text
+            markdown = convert(html)
+            return markdown
         except Exception:
-            return None
+            return None        
 
 if __name__ == "__main__":
     scraper = AnthropicScraper()

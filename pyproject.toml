@@ -20,6 +20,7 @@ dependencies = [
     "fastapi>=0.162.0",
     "uvicorn[standard]>=0.54.0",
     "apscheduler>=3.11.3",
+    "html-to-markdown>=3.19.0",
 ]
 
 [project.scripts]
