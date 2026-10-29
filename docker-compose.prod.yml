@@ -1,0 +1,47 @@
+# ==============================================================================
+# Production Docker Compose (Local Full-Stack Verification)
+# Runs both the Web container and PostgreSQL container together.
+# Usage:
+#   docker compose -f docker-compose.prod.yml up --build
+# ==============================================================================
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-news-aggregator-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/ai_news_aggregator
+      - BASE_URL=http://localhost:8000
+      - SCHEDULE_HOUR=8
+      - SCHEDULE_MINUTE=0
+    env_file:
+      - app/.env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    container_name: ai-news-aggregator-prod-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ai_news_aggregator
+    ports:
+      - "5432:5432"
+    volumes:
+      - prod_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  prod_postgres_data:
+

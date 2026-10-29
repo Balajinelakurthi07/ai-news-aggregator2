@@ -29,11 +29,23 @@ def process_youtube_transcripts(limit: Optional[int] = None) -> dict:
                 repo.update_youtube_video_transcript(video.video_id, transcript_result.text)
                 processed += 1
             else:
+                # Graceful fallback: use video description if transcript is disabled/blocked
+                if video.description and len(video.description.strip()) > 40:
+                    fallback_text = f"Video Description & Topics:\n{video.description}"
+                    repo.update_youtube_video_transcript(video.video_id, fallback_text)
+                    processed += 1
+                else:
+                    repo.update_youtube_video_transcript(video.video_id, TRANSCRIPT_UNAVAILABLE_MARKER)
+                    unavailable += 1
+        except Exception as e:
+            # Fallback to description on network or proxy exception as well
+            if video.description and len(video.description.strip()) > 40:
+                fallback_text = f"Video Description & Topics:\n{video.description}"
+                repo.update_youtube_video_transcript(video.video_id, fallback_text)
+                processed += 1
+            else:
                 repo.update_youtube_video_transcript(video.video_id, TRANSCRIPT_UNAVAILABLE_MARKER)
                 unavailable += 1
-        except Exception as e:
-            repo.update_youtube_video_transcript(video.video_id, TRANSCRIPT_UNAVAILABLE_MARKER)
-            unavailable += 1
             print(f"Error processing video {video.video_id}: {e}")
     
     return {

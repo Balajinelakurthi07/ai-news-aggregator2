@@ -1,0 +1,43 @@
+# ==============================================================================
+# Render.com Blueprint Infrastructure as Code
+# Deploys:
+#   FastAPI Web Service with external Neon PostgreSQL and cron triggers
+# ==============================================================================
+services:
+  - type: web
+    name: ai-news-aggregator
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: DATABASE_URL
+        sync: false
+        # Set this in Render dashboard to your Neon connection string:
+        # postgresql://user:pass@ep-cool-fog-123.neon.tech/neondb?sslmode=require
+      - key: CRON_SECRET
+        sync: false
+        # Secret token used by cron-job.org in X-Cron-Secret header
+      - key: BASE_URL
+        sync: false
+        # e.g. https://ai-news-aggregator.onrender.com
+      - key: OLLAMA_API_KEY
+        sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: MY_EMAIL
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: PROXY_USERNAME
+        sync: false
+      - key: PROXY_PASSWORD
+        sync: false
+      - key: SCHEDULE_HOUR
+        value: "8"
+      - key: SCHEDULE_MINUTE
+        value: "0"
