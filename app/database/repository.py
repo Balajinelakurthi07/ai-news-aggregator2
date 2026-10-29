@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Dict, Any
 from sqlalchemy.orm import Session
-from .models import YouTubeVideo, OpenAIArticle, AnthropicArticle, Digest
+from .models import YouTubeVideo, OpenAIArticle, AnthropicArticle, Digest, Subscriber
 from .connection import get_session
 
 
@@ -245,4 +245,69 @@ class Repository:
             }
             for d in digests
         ]
+
+    # ─── Subscriber methods ─────────────────────────────────────────────────
+
+    def create_subscriber(
+        self,
+        id: str,
+        email: str,
+        name: str,
+        interests: str,
+        expertise_level: str,
+        confirm_token: str,
+        unsubscribe_token: str,
+    ) -> Subscriber:
+        """Insert a new (unconfirmed) subscriber row."""
+        subscriber = Subscriber(
+            id=id,
+            email=email,
+            name=name,
+            interests=interests,
+            expertise_level=expertise_level,
+            is_active=True,
+            confirmed=False,
+            confirm_token=confirm_token,
+            unsubscribe_token=unsubscribe_token,
+        )
+        self.session.add(subscriber)
+        self.session.commit()
+        self.session.refresh(subscriber)
+        return subscriber
+
+    def get_subscriber_by_email(self, email: str) -> Optional[Subscriber]:
+        return self.session.query(Subscriber).filter_by(email=email).first()
+
+    def get_subscriber_by_confirm_token(self, token: str) -> Optional[Subscriber]:
+        return self.session.query(Subscriber).filter_by(confirm_token=token).first()
+
+    def get_subscriber_by_unsubscribe_token(self, token: str) -> Optional[Subscriber]:
+        return self.session.query(Subscriber).filter_by(unsubscribe_token=token).first()
+
+    def confirm_subscriber(self, token: str) -> Optional[Subscriber]:
+        """Activate a subscriber by their confirmation token."""
+        subscriber = self.get_subscriber_by_confirm_token(token)
+        if not subscriber:
+            return None
+        subscriber.confirmed = True
+        subscriber.is_active = True
+        self.session.commit()
+        self.session.refresh(subscriber)
+        return subscriber
+
+    def unsubscribe(self, token: str) -> Optional[Subscriber]:
+        """Deactivate a subscriber by their unsubscribe token."""
+        subscriber = self.get_subscriber_by_unsubscribe_token(token)
+        if not subscriber:
+            return None
+        subscriber.is_active = False
+        self.session.commit()
+        self.session.refresh(subscriber)
+        return subscriber
+
+    def get_active_subscribers(self) -> List[Subscriber]:
+        """Return all confirmed, active subscribers for the daily pipeline."""
+        return self.session.query(Subscriber).filter_by(
+            confirmed=True, is_active=True
+        ).all()
 

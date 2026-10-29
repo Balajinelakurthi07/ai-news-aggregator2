@@ -1,6 +1,7 @@
 import html
 import os
 from pathlib import Path
+import re
 import smtplib
 import sys
 from email.mime.multipart import MIMEMultipart
@@ -55,8 +56,15 @@ def send_email(subject: str, body_text: str, body_html: str = None, recipients: 
         smtp.sendmail(MY_EMAIL, recipients, msg.as_string())
 
 
-def markdown_to_html(markdown_text: str) -> str:
+def markdown_to_html(markdown_text: str, unsubscribe_url: str = None) -> str:
     html_body = markdown.markdown(markdown_text, extensions=['extra', 'nl2br'])
+    footer_html = ""
+    if unsubscribe_url:
+        footer_html = f"""
+        <div style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #e5e5e5; font-size: 11px; color: #888888; text-align: center;">
+            Personalized for your profile • <a href="{html.escape(unsubscribe_url)}" style="color: #666666; text-decoration: underline;">Unsubscribe from daily digests</a>
+        </div>
+        """
     return f"""<!DOCTYPE html>
 <html>
 <head>
@@ -133,15 +141,16 @@ def markdown_to_html(markdown_text: str) -> str:
 </head>
 <body>
 {html_body}
+{footer_html}
 </body>
 </html>"""
 
 
-def digest_to_html(digest_response) -> str:
+def digest_to_html(digest_response, unsubscribe_url: str = None) -> str:
     from app.agents.email_agent import EmailDigestResponse
     
     if not isinstance(digest_response, EmailDigestResponse):
-        return markdown_to_html(digest_response.to_markdown() if hasattr(digest_response, 'to_markdown') else str(digest_response))
+        return markdown_to_html(digest_response.to_markdown() if hasattr(digest_response, 'to_markdown') else str(digest_response), unsubscribe_url=unsubscribe_url)
     
     html_parts = []
     greeting_html = markdown.markdown(digest_response.introduction.greeting, extensions=['extra', 'nl2br'])
@@ -177,6 +186,14 @@ def digest_to_html(digest_response) -> str:
             
         html_parts.append('<hr>')
     
+    if unsubscribe_url:
+        footer_html = f"""
+        <div style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #e5e5e5; font-size: 11px; color: #888888; text-align: center;">
+            Personalized for your profile • <a href="{html.escape(unsubscribe_url)}" style="color: #666666; text-decoration: underline;">Unsubscribe from daily digests</a>
+        </div>
+        """
+        html_parts.append(footer_html)
+
     html_content = '\n'.join(html_parts)
     
     return f"""<!DOCTYPE html>

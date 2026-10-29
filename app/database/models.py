@@ -1,6 +1,5 @@
 from datetime import datetime
-from typing import Optional
-from sqlalchemy import Column, String, DateTime, Text
+from sqlalchemy import Column, String, DateTime, Text, Boolean
 from sqlalchemy.orm import declarative_base
 
 Base = declarative_base()
@@ -53,5 +52,22 @@ class Digest(Base):
     url = Column(String, nullable=False)
     title = Column(String, nullable=False)
     summary = Column(Text, nullable=False)
+    published_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Subscriber(Base):
+    """Stores newsletter subscribers who signed up via the web form."""
+    __tablename__ = "subscribers"
+
+    id = Column(String, primary_key=True)           # UUID as string
+    email = Column(String, unique=True, nullable=False)
+    name = Column(String, nullable=False)
+    interests = Column(Text, nullable=True)          # comma-separated interests
+    expertise_level = Column(String, default="intermediate")
+    is_active = Column(Boolean, default=True)
+    confirmed = Column(Boolean, default=False)       # email confirmed?
+    confirm_token = Column(String, unique=True, nullable=True)
+    unsubscribe_token = Column(String, unique=True, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
