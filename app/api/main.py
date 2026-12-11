@@ -29,7 +29,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api import scheduler
 from app.api.routes import subscribe, health, pipeline
-from app.database.connection import engine
+from app.database.connection import engine, ensure_schema_updates
 from app.database.models import Base
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -52,6 +52,7 @@ async def lifespan(app: FastAPI):
     # Create all DB tables (including subscribers) on startup
     logger.info("Creating database tables if they don't exist...")
     Base.metadata.create_all(bind=engine)
+    ensure_schema_updates()
     logger.info("Database ready.")
 
     # Start background scheduler for automated daily runs

@@ -35,7 +35,9 @@ class SubscribeRequest(BaseModel):
     """What the signup form sends us."""
     email: EmailStr                   # FastAPI validates it's a real email format
     name: str
-    interests: Optional[List[str]] = []   # e.g. ["LLMs", "MLOps", "Research"]
+    interests: Optional[List[str]] = []          # e.g. ["LLMs", "MLOps", "Research"]
+    youtube_channels: Optional[List[str]] = []   # e.g. ["Matthew Berman", "@TwoMinutePapers"]
+    site_links: Optional[List[str]] = []         # e.g. ["https://simonwillison.net/atom/everything/"]
     expertise_level: Optional[str] = "intermediate"  # beginner / intermediate / expert
 
 
@@ -50,11 +52,15 @@ class SubscribeResponse(BaseModel):
 
 def subscriber_to_profile(subscriber) -> dict:
     interests_list = [i.strip() for i in (subscriber.interests or "").split(",") if i.strip()]
+    yt_list = [y.strip() for y in (getattr(subscriber, "youtube_channels", None) or "").split(",") if y.strip()]
+    site_list = [s.strip() for s in (getattr(subscriber, "site_links", None) or "").split(",") if s.strip()]
     return {
         "name": subscriber.name,
         "background": f"AI enthusiast with {subscriber.expertise_level} level expertise",
         "expertise_level": subscriber.expertise_level,
         "interests": interests_list or ["Artificial Intelligence", "Machine Learning"],
+        "preferred_youtubers": yt_list,
+        "preferred_sites": site_list,
         "preferences": {
             "content_depth": "technical" if subscriber.expertise_level == "expert" else "balanced",
             "update_frequency": "daily",
@@ -93,11 +99,15 @@ def subscribe(body: SubscribeRequest, db: Session = Depends(get_db)):
 
     # Store in DB (unconfirmed)
     interests_str = ", ".join(body.interests) if body.interests else ""
+    youtube_str = ", ".join([y.strip() for y in (body.youtube_channels or []) if y.strip()])
+    sites_str = ", ".join([s.strip() for s in (body.site_links or []) if s.strip()])
     repo.create_subscriber(
         id=str(uuid.uuid4()),
         email=body.email,
         name=body.name,
         interests=interests_str,
+        youtube_channels=youtube_str,
+        site_links=sites_str,
         expertise_level=body.expertise_level or "intermediate",
         confirm_token=confirm_token,
         unsubscribe_token=unsubscribe_token,

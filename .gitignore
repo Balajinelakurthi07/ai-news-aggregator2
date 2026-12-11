@@ -62,6 +62,7 @@ target/
 *.env
 app/.env
 **/.env
+!.env.example
 
 # Database
 *.db

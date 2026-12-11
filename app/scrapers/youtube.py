@@ -67,6 +67,55 @@ class YouTubeScraper:
             )
         return channel_id
 
+    def resolve_channel_id(self, channel_input: str) -> str | None:
+        """
+        Resolve a YouTuber name, @handle, channel URL, or UC... ID into a UC... channel ID.
+        Returns None if it cannot be resolved.
+        """
+        raw = (channel_input or "").strip()
+        if not raw:
+            return None
+
+        if CHANNEL_ID_PATTERN.fullmatch(raw):
+            return raw
+
+        # Extract from /channel/UC... URL
+        channel_match = re.search(r"/channel/(UC[\w-]{22})", raw)
+        if channel_match:
+            return channel_match.group(1)
+
+        # Extract @handle from URL if provided
+        handle_match = re.search(r"youtube\.com/(@[\w.-]+)", raw)
+        query = handle_match.group(1) if handle_match else raw
+
+        api_key = os.getenv("YOUTUBE_API_KEY")
+        if not api_key:
+            logger.warning("Cannot resolve YouTube channel %r: YOUTUBE_API_KEY not set", raw)
+            return None
+
+        try:
+            resp = httpx.get(
+                "https://www.googleapis.com/youtube/v3/search",
+                params={
+                    "part": "snippet",
+                    "type": "channel",
+                    "q": query,
+                    "maxResults": 1,
+                    "key": api_key,
+                },
+                timeout=10,
+            )
+            resp.raise_for_status()
+            items = resp.json().get("items", [])
+            if items:
+                resolved = items[0]["snippet"]["channelId"]
+                if CHANNEL_ID_PATTERN.fullmatch(resolved):
+                    return resolved
+        except Exception as e:
+            logger.warning("Failed to resolve YouTube channel %r: %s", raw, e)
+
+        return None
+
     def _get_rss_url(self, channel_id: str) -> str:
         return f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
 

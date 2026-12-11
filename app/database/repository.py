@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Dict, Any
 from sqlalchemy.orm import Session
-from .models import YouTubeVideo, OpenAIArticle, AnthropicArticle, Digest, Subscriber
+from .models import YouTubeVideo, OpenAIArticle, AnthropicArticle, CustomArticle, Digest, Subscriber
 from .connection import get_session
 
 
@@ -195,6 +195,19 @@ class Repository:
                     "content": article.markdown or article.description or "",
                     "published_at": article.published_at
                 })
+
+        custom_articles = self.session.query(CustomArticle).all()
+        for article in custom_articles:
+            key = f"custom:{article.guid}"
+            if key not in seen_ids:
+                articles.append({
+                    "type": "custom",
+                    "id": article.guid,
+                    "title": article.title,
+                    "url": article.url,
+                    "content": article.description or "",
+                    "published_at": article.published_at
+                })
         
         if limit:
             articles = articles[:limit]
@@ -248,6 +261,24 @@ class Repository:
 
     # ─── Subscriber methods ─────────────────────────────────────────────────
 
+    def bulk_create_custom_articles(self, articles: List[dict]) -> int:
+        new_articles = []
+        for a in articles:
+            existing = self.session.query(CustomArticle).filter_by(guid=a["guid"]).first()
+            if not existing:
+                new_articles.append(CustomArticle(
+                    guid=a["guid"],
+                    title=a["title"],
+                    url=a["url"],
+                    source_url=a["source_url"],
+                    published_at=a["published_at"],
+                    description=a.get("description", ""),
+                ))
+        if new_articles:
+            self.session.add_all(new_articles)
+            self.session.commit()
+        return len(new_articles)
+
     def create_subscriber(
         self,
         id: str,
@@ -257,6 +288,8 @@ class Repository:
         expertise_level: str,
         confirm_token: str,
         unsubscribe_token: str,
+        youtube_channels: str = "",
+        site_links: str = "",
     ) -> Subscriber:
         """Insert a new (unconfirmed) subscriber row."""
         subscriber = Subscriber(
@@ -264,6 +297,8 @@ class Repository:
             email=email,
             name=name,
             interests=interests,
+            youtube_channels=youtube_channels,
+            site_links=site_links,
             expertise_level=expertise_level,
             is_active=True,
             confirmed=False,

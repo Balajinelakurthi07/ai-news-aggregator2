@@ -11,45 +11,148 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #fafafa;
-      color: #0a0a0a;
+      background-color: #f8f8f6;
+      background-image:
+        radial-gradient(at 15% 10%, rgba(79, 70, 229, 0.045) 0px, transparent 50%),
+        radial-gradient(at 85% 20%, rgba(16, 185, 129, 0.04) 0px, transparent 45%);
+      color: #0f172a;
     }
     .mono {
       font-family: 'Space Mono', monospace;
     }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes chipPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.84) translateY(5px);
+      }
+      65% {
+        transform: scale(1.04) translateY(-1px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes chipFadeOut {
+      to {
+        opacity: 0;
+        transform: scale(0.85);
+      }
+    }
+
+    @keyframes previewFlash {
+      0% { background-color: rgba(79, 70, 229, 0.10); }
+      100% { background-color: rgba(248, 250, 252, 0.9); }
+    }
+
+    .animate-fade-up {
+      opacity: 0;
+      animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .delay-1 { animation-delay: 0.05s; }
+    .delay-2 { animation-delay: 0.14s; }
+    .delay-3 { animation-delay: 0.24s; }
+
+    .chip-enter {
+      animation: chipPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .chip-exit {
+      animation: chipFadeOut 0.16s ease forwards;
+    }
+
+    .preview-flash {
+      animation: previewFlash 0.65s ease-out;
+    }
+
     .tag-pill {
-      transition: all 0.15s ease;
+      transition: transform 0.14s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .tag-pill:hover {
+      transform: translateY(-1px);
+    }
+    .tag-pill:active {
+      transform: scale(0.95);
     }
     .tag-pill.active {
-      background-color: #0a0a0a;
+      background-color: #1e1b4b;
       color: #ffffff;
-      border-color: #0a0a0a;
+      border-color: #1e1b4b;
+      box-shadow: 0 2px 8px rgba(30, 27, 75, 0.18);
+    }
+
+    .card-hover {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.06);
+      border-color: #cbd5e1;
+    }
+
+    .btn-shine {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shine::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+      transition: left 0.55s ease;
+    }
+    .btn-shine:hover::after {
+      left: 140%;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-neutral-900 selection:text-white">
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-950 selection:text-white">
 
   <!-- Top Announcement Bar -->
-  <div class="border-b border-neutral-200 bg-white">
-    <div class="max-w-6xl mx-auto px-6 py-2.5 flex items-center justify-between text-[11px] mono tracking-wider text-neutral-500 uppercase">
-      <span>AUTONOMOUS CURATOR ENGINE — V2.0</span>
+  <div class="border-b border-slate-200/80 bg-white/80 backdrop-blur-sm">
+    <div class="max-w-6xl mx-auto px-6 py-2.5 flex items-center justify-between text-[11px] mono tracking-wider text-slate-500 uppercase">
+      <span class="flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+        <span>AUTONOMOUS CURATOR ENGINE — V2.0</span>
+      </span>
       <div class="flex items-center space-x-6">
-        <span id="subscriber-counter" class="text-neutral-900 font-medium">● CONNECTING...</span>
-        <a href="/docs" target="_blank" class="hover:text-black transition-colors underline underline-offset-4">API DOCS ↗</a>
+        <span id="subscriber-counter" class="text-slate-800 font-medium flex items-center gap-2">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span>CONNECTING...</span>
+        </span>
+        <a href="/docs" target="_blank" class="hover:text-indigo-700 transition-colors underline underline-offset-4">API DOCS ↗</a>
       </div>
     </div>
   </div>
 
   <!-- Header / Navigation -->
-  <header class="border-b border-neutral-200 bg-[#fafafa]">
-    <div class="max-w-6xl mx-auto px-6 py-8 flex items-center justify-between">
+  <header class="border-b border-slate-200/70 bg-transparent">
+    <div class="max-w-6xl mx-auto px-6 py-7 flex items-center justify-between">
       <div class="flex items-center space-x-3">
-        <div class="w-7 h-7 bg-black text-white flex items-center justify-center font-bold text-xs mono">
+        <div class="w-8 h-8 bg-slate-900 text-white flex items-center justify-center font-bold text-xs mono shadow-sm">
           AI
         </div>
-        <span class="text-sm font-semibold tracking-widest uppercase">News // Aggregator</span>
+        <span class="text-sm font-semibold tracking-widest uppercase text-slate-900">News // Aggregator</span>
       </div>
-      <div class="text-xs text-neutral-400 mono">
+      <div class="text-[11px] text-slate-500 mono bg-white border border-slate-200 px-3 py-1">
         08:00 UTC DAILY
       </div>
     </div>
@@ -57,48 +160,51 @@
 
   <!-- Main Content -->
   <main class="flex-grow">
-    <div class="max-w-6xl mx-auto px-6 pt-16 pb-24">
+    <div class="max-w-6xl mx-auto px-6 pt-14 pb-24">
 
       <!-- Hero Section -->
-      <div class="max-w-3xl border-l-2 border-black pl-6 sm:pl-8 py-2 mb-16">
-        <span class="text-xs mono tracking-widest uppercase text-neutral-400 block mb-3">01 / Curated Intelligence</span>
-        <h1 class="text-4xl sm:text-6xl font-semibold tracking-tight text-neutral-950 leading-[1.08]">
+      <div class="max-w-3xl border-l-2 border-indigo-600 pl-6 sm:pl-8 py-2 mb-14 animate-fade-up delay-1">
+        <span class="text-xs mono tracking-widest uppercase text-indigo-600 block mb-3">01 / Curated Intelligence</span>
+        <h1 class="text-4xl sm:text-6xl font-semibold tracking-tight text-slate-950 leading-[1.08]">
           Signal, not noise.<br/>
-          Tailored strictly to your stack.
+          Tailored strictly to <span class="bg-gradient-to-r from-slate-950 via-indigo-700 to-emerald-700 bg-clip-text text-transparent">your stack.</span>
         </h1>
-        <p class="mt-6 text-base sm:text-lg text-neutral-600 leading-relaxed max-w-2xl font-light">
-          Autonomous agents read through daily papers, commits, and engineering releases. They filter the hype, extract technical takeaways, and email you an executive brief every morning.
+        <p class="mt-6 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl font-light">
+          Autonomous agents read through daily papers, YouTube breakdowns, and your favorite engineering blogs. They filter the hype, extract technical takeaways, and email you an executive brief every morning.
         </p>
       </div>
 
       <!-- Main Grid: Form (Left) & Minimal Sample Digest (Right) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
 
         <!-- Form Column -->
-        <div class="lg:col-span-6 bg-white border border-neutral-200 p-8 sm:p-10 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-          <div class="border-b border-neutral-100 pb-4 mb-8">
-            <span class="text-[11px] mono uppercase tracking-widest text-neutral-400 block">Subscription</span>
-            <h2 class="text-xl font-medium tracking-tight text-neutral-900 mt-1">Configure your daily briefing</h2>
+        <div class="lg:col-span-6 bg-white border border-slate-200/90 p-8 sm:p-10 shadow-[0_2px_12px_rgba(15,23,42,0.03)] card-hover animate-fade-up delay-2">
+          <div class="border-b border-slate-100 pb-4 mb-8 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] mono uppercase tracking-widest text-indigo-600 block">Subscription</span>
+              <h2 class="text-xl font-medium tracking-tight text-slate-900 mt-1">Configure your daily briefing</h2>
+            </div>
+            <span class="text-[10px] mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 uppercase">Free</span>
           </div>
 
           <!-- Success Alert -->
-          <div id="success-message" class="hidden mb-6 p-4 border border-black bg-neutral-50 text-neutral-900 text-xs">
+          <div id="success-message" class="hidden mb-6 p-4 border border-emerald-300 bg-emerald-50/70 text-emerald-950 text-xs chip-enter">
             <div class="flex items-start space-x-3">
-              <span class="mono font-bold text-sm">✓</span>
+              <span class="mono font-bold text-sm text-emerald-700">✓</span>
               <div>
                 <p class="font-medium" id="success-detail"></p>
-                <p class="text-neutral-500 mt-1">A verification email has been dispatched. Please confirm your link to start receiving digests.</p>
+                <p class="text-emerald-800/80 mt-1">A verification email has been dispatched. Please confirm your link to start receiving digests.</p>
               </div>
             </div>
           </div>
 
           <!-- Error Alert -->
-          <div id="error-message" class="hidden mb-6 p-4 border border-neutral-400 bg-neutral-100 text-neutral-900 text-xs">
+          <div id="error-message" class="hidden mb-6 p-4 border border-rose-300 bg-rose-50/70 text-rose-950 text-xs chip-enter">
             <div class="flex items-start space-x-3">
-              <span class="mono font-bold text-sm">✕</span>
+              <span class="mono font-bold text-sm text-rose-700">✕</span>
               <div>
                 <p class="font-medium">Subscription could not be processed</p>
-                <p class="text-neutral-600 mt-1" id="error-detail"></p>
+                <p class="text-rose-800/80 mt-1" id="error-detail"></p>
               </div>
             </div>
           </div>
@@ -106,49 +212,104 @@
           <form id="subscribe-form" class="space-y-7">
             <!-- Full Name -->
             <div>
-              <label for="name" class="block text-xs mono uppercase tracking-wider text-neutral-500 mb-2">01. Your Name</label>
+              <label for="name" class="block text-xs mono uppercase tracking-wider text-slate-500 mb-2">01. Your Name</label>
               <input
                 type="text"
                 id="name"
                 required
                 placeholder="e.g. Balaji"
-                class="w-full bg-white border border-neutral-300 px-4 py-3 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-black text-sm transition-colors rounded-none"
+                class="w-full bg-slate-50/40 border border-slate-300 px-4 py-3 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10 text-sm transition-all rounded-none"
               />
             </div>
 
             <!-- Email Address -->
             <div>
-              <label for="email" class="block text-xs mono uppercase tracking-wider text-neutral-500 mb-2">02. Work / Personal Email</label>
+              <label for="email" class="block text-xs mono uppercase tracking-wider text-slate-500 mb-2">02. Work / Personal Email</label>
               <input
                 type="email"
                 id="email"
                 required
                 placeholder="you@domain.com"
-                class="w-full bg-white border border-neutral-300 px-4 py-3 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-black text-sm transition-colors rounded-none"
+                class="w-full bg-slate-50/40 border border-slate-300 px-4 py-3 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10 text-sm transition-all rounded-none"
               />
             </div>
 
             <!-- Topics of Interest -->
             <div>
-              <label class="block text-xs mono uppercase tracking-wider text-neutral-500 mb-1">03. Target Topics</label>
-              <p class="text-[12px] text-neutral-400 mb-3">Select the areas your curator agent should prioritize.</p>
+              <label class="block text-xs mono uppercase tracking-wider text-slate-500 mb-1">03. Target Topics</label>
+              <p class="text-[12px] text-slate-400 mb-3">Select the areas your curator agent should prioritize.</p>
               <div class="flex flex-wrap gap-2" id="interests-container">
-                <button type="button" class="tag-pill active px-3 py-1.5 text-xs mono border border-neutral-300 bg-white text-neutral-800 hover:border-black" data-value="LLMs">LLMs</button>
-                <button type="button" class="tag-pill active px-3 py-1.5 text-xs mono border border-neutral-300 bg-white text-neutral-800 hover:border-black" data-value="Agents">Agents</button>
-                <button type="button" class="tag-pill active px-3 py-1.5 text-xs mono border border-neutral-300 bg-white text-neutral-800 hover:border-black" data-value="MLOps">MLOps</button>
-                <button type="button" class="tag-pill px-3 py-1.5 text-xs mono border border-neutral-300 bg-white text-neutral-800 hover:border-black" data-value="Research Papers">Research</button>
-                <button type="button" class="tag-pill px-3 py-1.5 text-xs mono border border-neutral-300 bg-white text-neutral-800 hover:border-black" data-value="Open Source">Open Weights</button>
-                <button type="button" class="tag-pill px-3 py-1.5 text-xs mono border border-neutral-300 bg-white text-neutral-800 hover:border-black" data-value="Robotics">Robotics</button>
-                <button type="button" class="tag-pill px-3 py-1.5 text-xs mono border border-neutral-300 bg-white text-neutral-800 hover:border-black" data-value="AI Engineering">AI Engineering</button>
+                <button type="button" class="tag-pill active px-3 py-1.5 text-xs mono border border-slate-300 bg-white text-slate-700 hover:border-indigo-900" data-value="LLMs">LLMs</button>
+                <button type="button" class="tag-pill active px-3 py-1.5 text-xs mono border border-slate-300 bg-white text-slate-700 hover:border-indigo-900" data-value="Agents">Agents</button>
+                <button type="button" class="tag-pill active px-3 py-1.5 text-xs mono border border-slate-300 bg-white text-slate-700 hover:border-indigo-900" data-value="MLOps">MLOps</button>
+                <button type="button" class="tag-pill px-3 py-1.5 text-xs mono border border-slate-300 bg-white text-slate-700 hover:border-indigo-900" data-value="Research Papers">Research</button>
+                <button type="button" class="tag-pill px-3 py-1.5 text-xs mono border border-slate-300 bg-white text-slate-700 hover:border-indigo-900" data-value="Open Source">Open Weights</button>
+                <button type="button" class="tag-pill px-3 py-1.5 text-xs mono border border-slate-300 bg-white text-slate-700 hover:border-indigo-900" data-value="Robotics">Robotics</button>
+                <button type="button" class="tag-pill px-3 py-1.5 text-xs mono border border-slate-300 bg-white text-slate-700 hover:border-indigo-900" data-value="AI Engineering">AI Engineering</button>
               </div>
+            </div>
+
+            <!-- 04. Custom YouTubers -->
+            <div>
+              <label for="youtuber-input" class="block text-xs mono uppercase tracking-wider text-slate-500 mb-1">04. YouTubers / Channels (Optional)</label>
+              <p class="text-[12px] text-slate-400 mb-2.5">Add creator names, @handles, or channel links to track their latest videos.</p>
+              <div class="flex gap-2">
+                <input
+                  type="text"
+                  id="youtuber-input"
+                  placeholder="e.g. Matthew Berman, @TwoMinutePapers"
+                  class="flex-1 bg-slate-50/40 border border-slate-300 px-3.5 py-2.5 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 text-xs transition-all rounded-none"
+                />
+                <button
+                  type="button"
+                  id="add-youtuber-btn"
+                  class="px-4 py-2.5 border border-slate-900 bg-white hover:bg-slate-900 hover:text-white text-slate-900 text-xs mono uppercase tracking-wider transition-all active:scale-95"
+                >
+                  + Add
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                <span class="text-[10px] mono text-slate-400 uppercase mr-1">Quick add:</span>
+                <button type="button" class="quick-yt text-[10px] mono px-2 py-0.5 border border-slate-200 bg-slate-50 text-slate-600 hover:border-rose-400 hover:text-rose-700 hover:bg-rose-50/60 transition-colors" data-value="Matthew Berman">+ Matthew Berman</button>
+                <button type="button" class="quick-yt text-[10px] mono px-2 py-0.5 border border-slate-200 bg-slate-50 text-slate-600 hover:border-rose-400 hover:text-rose-700 hover:bg-rose-50/60 transition-colors" data-value="Two Minute Papers">+ Two Minute Papers</button>
+                <button type="button" class="quick-yt text-[10px] mono px-2 py-0.5 border border-slate-200 bg-slate-50 text-slate-600 hover:border-rose-400 hover:text-rose-700 hover:bg-rose-50/60 transition-colors" data-value="Andrej Karpathy">+ Andrej Karpathy</button>
+              </div>
+              <div id="youtuber-chips" class="flex flex-wrap gap-2 mt-3 empty:hidden"></div>
+            </div>
+
+            <!-- 05. Custom Site Links -->
+            <div>
+              <label for="site-input" class="block text-xs mono uppercase tracking-wider text-slate-500 mb-1">05. Site Links / RSS Feeds (Optional)</label>
+              <p class="text-[12px] text-slate-400 mb-2.5">Add engineering blogs or RSS/Atom URLs alongside OpenAI &amp; Anthropic.</p>
+              <div class="flex gap-2">
+                <input
+                  type="text"
+                  id="site-input"
+                  placeholder="e.g. https://simonwillison.net/atom/everything/"
+                  class="flex-1 bg-slate-50/40 border border-slate-300 px-3.5 py-2.5 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-600/10 text-xs transition-all rounded-none"
+                />
+                <button
+                  type="button"
+                  id="add-site-btn"
+                  class="px-4 py-2.5 border border-slate-900 bg-white hover:bg-slate-900 hover:text-white text-slate-900 text-xs mono uppercase tracking-wider transition-all active:scale-95"
+                >
+                  + Add
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                <span class="text-[10px] mono text-slate-400 uppercase mr-1">Quick add:</span>
+                <button type="button" class="quick-site text-[10px] mono px-2 py-0.5 border border-slate-200 bg-slate-50 text-slate-600 hover:border-sky-400 hover:text-sky-700 hover:bg-sky-50/60 transition-colors" data-value="https://simonwillison.net/atom/everything/">+ Simon Willison</button>
+                <button type="button" class="quick-site text-[10px] mono px-2 py-0.5 border border-slate-200 bg-slate-50 text-slate-600 hover:border-sky-400 hover:text-sky-700 hover:bg-sky-50/60 transition-colors" data-value="https://huggingface.co/blog/feed.xml">+ Hugging Face Blog</button>
+              </div>
+              <div id="site-chips" class="flex flex-wrap gap-2 mt-3 empty:hidden"></div>
             </div>
 
             <!-- Technical Depth -->
             <div>
-              <label for="expertise" class="block text-xs mono uppercase tracking-wider text-neutral-500 mb-2">04. Technical Depth</label>
+              <label for="expertise" class="block text-xs mono uppercase tracking-wider text-slate-500 mb-2">06. Technical Depth</label>
               <select
                 id="expertise"
-                class="w-full bg-white border border-neutral-300 px-4 py-3 text-neutral-900 text-sm focus:outline-none focus:border-black transition-colors rounded-none"
+                class="w-full bg-slate-50/40 border border-slate-300 px-4 py-3 text-slate-900 text-sm focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10 transition-all rounded-none"
               >
                 <option value="beginner">Foundational — Concepts, industry impact, high-level summaries</option>
                 <option value="intermediate" selected>Engineering — Architectures, benchmarks, code tradeoffs</option>
@@ -160,7 +321,7 @@
             <button
               type="submit"
               id="submit-btn"
-              class="w-full py-4 px-6 bg-black hover:bg-neutral-800 active:bg-neutral-900 text-white text-xs mono uppercase tracking-widest font-semibold transition-all duration-150 flex items-center justify-center space-x-2 rounded-none"
+              class="btn-shine w-full py-4 px-6 bg-slate-950 hover:bg-indigo-950 active:scale-[0.99] text-white text-xs mono uppercase tracking-widest font-semibold transition-all duration-200 flex items-center justify-center space-x-2 rounded-none shadow-sm"
             >
               <span id="btn-text">Join Daily Digest →</span>
               <svg id="btn-spinner" class="hidden animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
@@ -168,74 +329,74 @@
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
               </svg>
             </button>
-            <p class="text-[11px] mono text-neutral-400 text-center tracking-tight">
+            <p class="text-[11px] mono text-slate-400 text-center tracking-tight">
               ZERO SPAM. 1-CLICK UNSUBSCRIBE ANYTIME.
             </p>
           </form>
         </div>
 
-        <!-- Sample Digest Column (Editorial Style) -->
-        <div class="lg:col-span-6 space-y-4">
-          <div class="flex items-center justify-between border-b border-neutral-200 pb-2">
-            <span class="text-[11px] mono uppercase tracking-wider text-neutral-400">Sample Daily Dispatch</span>
-            <span class="text-[11px] mono text-neutral-400">SPECIMEN #084</span>
+        <!-- Sample Digest Column (Live Interactive Preview) -->
+        <div class="lg:col-span-6 space-y-4 animate-fade-up delay-3 lg:sticky lg:top-8">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <span class="text-[11px] mono uppercase tracking-wider text-slate-400">Live Briefing Preview</span>
+            <span class="text-[11px] mono text-indigo-600">SPECIMEN #084</span>
           </div>
 
           <!-- Editorial Paper Preview Card -->
-          <div class="bg-white border border-neutral-200 p-8 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-6">
-            
-            <div class="border-b border-neutral-200 pb-4 flex justify-between items-baseline">
+          <div class="bg-white border border-slate-200/90 p-8 shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-6 card-hover">
+
+            <div class="border-b border-slate-100 pb-4 flex justify-between items-baseline">
               <div>
-                <span class="text-xs mono tracking-wider text-neutral-400 uppercase block">Daily Briefing</span>
-                <span class="font-medium text-sm text-neutral-900">Tuesday Dispatch — 10 Articles Curated</span>
+                <span class="text-xs mono tracking-wider text-slate-400 uppercase block">Daily Briefing</span>
+                <span class="font-medium text-sm text-slate-900">Morning Dispatch — Curated For You</span>
               </div>
-              <span class="text-[10px] mono border border-neutral-200 px-2 py-0.5 text-neutral-500 uppercase">RANKED TOP 10%</span>
+              <span class="text-[10px] mono border border-indigo-200 bg-indigo-50/70 px-2 py-0.5 text-indigo-700 uppercase">RANKED TOP 10</span>
             </div>
 
-            <!-- Greeting note -->
-            <div class="bg-neutral-50 p-4 border-l-2 border-neutral-900 text-xs text-neutral-700 leading-relaxed font-light">
-              <strong>Morning brief:</strong> Today's ranking highlights breakthroughs in memory-augmented agent architectures and speculative decoding benchmarks.
+            <!-- Live Personalized Greeting note -->
+            <div id="preview-banner" class="bg-slate-50/90 p-4 border-l-2 border-indigo-600 text-xs text-slate-700 leading-relaxed font-light transition-colors">
+              <strong class="text-slate-900">Morning brief:</strong> Today's ranking prioritizes <span id="preview-topics" class="font-medium text-indigo-950">LLMs, Agents, MLOps</span><span id="preview-sources" class="text-slate-600"></span>.
             </div>
 
             <!-- Item 1 -->
-            <div class="space-y-2 border-b border-neutral-100 pb-5">
-              <div class="flex items-center space-x-2 text-[10px] mono text-neutral-400 uppercase">
-                <span class="text-neutral-900 font-bold">#01</span>
+            <div class="space-y-2 border-b border-slate-100 pb-5">
+              <div class="flex items-center space-x-2 text-[10px] mono text-slate-400 uppercase">
+                <span class="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 font-bold">#01</span>
                 <span>•</span>
-                <span>YOUTUBE ENGINEERING BREAKDOWN</span>
+                <span id="preview-yt-badge" class="text-rose-700">YOUTUBE ENGINEERING BREAKDOWN</span>
                 <span>•</span>
                 <span>6 MIN</span>
               </div>
-              <h3 class="text-sm font-semibold text-neutral-900 leading-snug hover:underline cursor-pointer">
+              <h3 class="text-sm font-semibold text-slate-900 leading-snug">
                 Memory-Augmented Autonomous Agent Swarms: Production Latency Benchmarks
               </h3>
-              <p class="text-xs text-neutral-600 leading-relaxed font-light">
+              <p class="text-xs text-slate-600 leading-relaxed font-light">
                 Comprehensive walkthrough analyzing latency reduction across multi-agent workflows using fast vector caching and token pruning strategies.
               </p>
-              <div class="text-[11px] mono text-neutral-400 pt-1">
+              <div class="text-[11px] mono text-slate-500 pt-1">
                 KEY TAKEAWAY: 4.2x speedup in context retrieval with negligible precision degradation.
               </div>
             </div>
 
             <!-- Item 2 -->
             <div class="space-y-2 pb-2">
-              <div class="flex items-center space-x-2 text-[10px] mono text-neutral-400 uppercase">
-                <span class="text-neutral-900 font-bold">#02</span>
+              <div class="flex items-center space-x-2 text-[10px] mono text-slate-400 uppercase">
+                <span class="text-indigo-700 bg-indigo-50 px-1.5 py-0.5 font-bold">#02</span>
                 <span>•</span>
-                <span>ARXIV RESEARCH PAPER</span>
+                <span id="preview-site-badge" class="text-sky-700">OPENAI / ANTHROPIC RESEARCH</span>
                 <span>•</span>
                 <span>4 MIN</span>
               </div>
-              <h3 class="text-sm font-semibold text-neutral-900 leading-snug hover:underline cursor-pointer">
+              <h3 class="text-sm font-semibold text-slate-900 leading-snug">
                 Speculative Decoding for 1M Token Context Windows
               </h3>
-              <p class="text-xs text-neutral-600 leading-relaxed font-light">
+              <p class="text-xs text-slate-600 leading-relaxed font-light">
                 Proposes a dual-tier draft verification system allowing consumer hardware to maintain high throughput on long-form document synthesis.
               </p>
             </div>
 
-            <div class="border-t border-neutral-100 pt-4 flex items-center justify-between text-[10px] mono text-neutral-400">
-              <span>DELIVERED AT 08:00 LOCAL TIME</span>
+            <div class="border-t border-slate-100 pt-4 flex items-center justify-between text-[10px] mono text-slate-400">
+              <span>DELIVERED AT 08:00 UTC</span>
               <span class="underline">ONE-CLICK UNSUBSCRIBE</span>
             </div>
 
@@ -248,28 +409,149 @@
   </main>
 
   <!-- Minimal Footer -->
-  <footer class="border-t border-neutral-200 bg-white py-10 text-xs mono text-neutral-400">
+  <footer class="border-t border-slate-200/80 bg-white/80 py-10 text-xs mono text-slate-400">
     <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div>AI NEWS AGGREGATOR — MINIMAL EDITORIAL PIPELINE</div>
+      <div>AI NEWS AGGREGATOR — EDITORIAL CURATION PIPELINE</div>
       <div class="flex items-center space-x-6">
-        <a href="#subscribe-form" class="hover:text-black">SUBSCRIBE</a>
-        <a href="/docs" target="_blank" class="hover:text-black">FASTAPI DOCS</a>
-        <a href="/health" target="_blank" class="hover:text-black">SYSTEM STATUS</a>
+        <a href="#subscribe-form" class="hover:text-indigo-700 transition-colors">SUBSCRIBE</a>
+        <a href="/docs" target="_blank" class="hover:text-indigo-700 transition-colors">FASTAPI DOCS</a>
+        <a href="/health" target="_blank" class="hover:text-indigo-700 transition-colors">SYSTEM STATUS</a>
       </div>
     </div>
   </footer>
 
   <!-- Client-side Logic -->
   <script>
+    const selectedYoutubers = [];
+    const selectedSites = [];
+
+    function flashPreview() {
+      const banner = document.getElementById('preview-banner');
+      banner.classList.remove('preview-flash');
+      void banner.offsetWidth; // trigger reflow to restart animation
+      banner.classList.add('preview-flash');
+    }
+
+    function updateLivePreview(triggerFlash = false) {
+      const activeTopics = Array.from(document.querySelectorAll('.tag-pill.active')).map(p => p.getAttribute('data-value'));
+      document.getElementById('preview-topics').textContent = activeTopics.length ? activeTopics.join(', ') : 'General AI';
+
+      const sourceParts = [];
+      if (selectedYoutubers.length) sourceParts.push(`YouTube (${selectedYoutubers.join(', ')})`);
+      if (selectedSites.length) sourceParts.push(`${selectedSites.length} custom ${selectedSites.length === 1 ? 'site' : 'sites'}`);
+      document.getElementById('preview-sources').textContent = sourceParts.length ? ` + tracking ${sourceParts.join(' & ')}` : '';
+
+      document.getElementById('preview-yt-badge').textContent = selectedYoutubers.length
+        ? `▶ YOUTUBE • ${selectedYoutubers[0].toUpperCase()}`
+        : 'YOUTUBE ENGINEERING BREAKDOWN';
+
+      document.getElementById('preview-site-badge').textContent = selectedSites.length
+        ? `↗ CUSTOM FEED • ${selectedSites[0].replace(/^https?:\/\//, '').split('/')[0].toUpperCase()}`
+        : 'OPENAI / ANTHROPIC RESEARCH';
+
+      if (triggerFlash) flashPreview();
+    }
+
     // 1. Tag Pills selection logic
-    const tagPills = document.querySelectorAll('.tag-pill');
-    tagPills.forEach(pill => {
+    document.querySelectorAll('.tag-pill').forEach(pill => {
       pill.addEventListener('click', () => {
         pill.classList.toggle('active');
+        updateLivePreview(true);
       });
     });
 
-    // 2. Fetch active subscriber count
+    // 2. Interactive Chip Lists (YouTubers & Site Links)
+    function renderChips(list, containerId, theme) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      list.forEach((item, index) => {
+        const chip = document.createElement('span');
+        chip.className = theme === 'yt'
+          ? 'chip-enter inline-flex items-center gap-2 px-2.5 py-1 bg-rose-50 text-rose-950 border border-rose-200 text-[11px] mono'
+          : 'chip-enter inline-flex items-center gap-2 px-2.5 py-1 bg-sky-50 text-sky-950 border border-sky-200 text-[11px] mono';
+
+        const iconSpan = document.createElement('span');
+        iconSpan.textContent = theme === 'yt' ? '▶' : '↗';
+        iconSpan.className = theme === 'yt' ? 'text-[9px] text-rose-600' : 'text-[10px] text-sky-600';
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = item;
+        textSpan.className = 'max-w-[200px] truncate';
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.textContent = '✕';
+        removeBtn.className = 'text-slate-400 hover:text-slate-900 transition-colors ml-1';
+        removeBtn.addEventListener('click', () => {
+          chip.classList.add('chip-exit');
+          setTimeout(() => {
+            list.splice(index, 1);
+            renderChips(list, containerId, theme);
+            updateLivePreview(true);
+          }, 150);
+        });
+
+        chip.appendChild(iconSpan);
+        chip.appendChild(textSpan);
+        chip.appendChild(removeBtn);
+        container.appendChild(chip);
+      });
+      updateLivePreview(true);
+    }
+
+    function addToList(inputEl, list, containerId, theme, normalizeFn) {
+      const raw = inputEl.value.trim();
+      if (!raw) return;
+      const val = normalizeFn ? normalizeFn(raw) : raw;
+      if (val && !list.includes(val)) {
+        list.push(val);
+        renderChips(list, containerId, theme);
+      }
+      inputEl.value = '';
+    }
+
+    const ytInput = document.getElementById('youtuber-input');
+    document.getElementById('add-youtuber-btn').addEventListener('click', () => {
+      addToList(ytInput, selectedYoutubers, 'youtuber-chips', 'yt');
+    });
+    ytInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addToList(ytInput, selectedYoutubers, 'youtuber-chips', 'yt');
+      }
+    });
+    document.querySelectorAll('.quick-yt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-value');
+        if (!selectedYoutubers.includes(val)) {
+          selectedYoutubers.push(val);
+          renderChips(selectedYoutubers, 'youtuber-chips', 'yt');
+        }
+      });
+    });
+
+    const siteInput = document.getElementById('site-input');
+    const normalizeUrl = (u) => /^https?:\/\//i.test(u) ? u : `https://${u}`;
+    document.getElementById('add-site-btn').addEventListener('click', () => {
+      addToList(siteInput, selectedSites, 'site-chips', 'site', normalizeUrl);
+    });
+    siteInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addToList(siteInput, selectedSites, 'site-chips', 'site', normalizeUrl);
+      }
+    });
+    document.querySelectorAll('.quick-site').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-value');
+        if (!selectedSites.includes(val)) {
+          selectedSites.push(val);
+          renderChips(selectedSites, 'site-chips', 'site');
+        }
+      });
+    });
+
+    // 3. Fetch active subscriber count
     async function loadSubscriberCount() {
       try {
         const res = await fetch('/api/subscribers/count');
@@ -277,7 +559,13 @@
           const data = await res.json();
           const counterEl = document.getElementById('subscriber-counter');
           const count = data.active_subscribers || 0;
-          counterEl.textContent = `● ${count} ACTIVE ${count === 1 ? 'READER' : 'READERS'}`;
+          counterEl.innerHTML = `
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span>${count} ACTIVE ${count === 1 ? 'READER' : 'READERS'}</span>
+          `;
         }
       } catch (e) {
         console.debug('Failed to fetch count', e);
@@ -285,7 +573,7 @@
     }
     loadSubscriberCount();
 
-    // 3. Form Submission handler
+    // 4. Form Submission handler
     const form = document.getElementById('subscribe-form');
     const submitBtn = document.getElementById('submit-btn');
     const btnText = document.getElementById('btn-text');
@@ -300,6 +588,9 @@
 
       successMsg.classList.add('hidden');
       errorMsg.classList.add('hidden');
+
+      if (ytInput.value.trim()) addToList(ytInput, selectedYoutubers, 'youtuber-chips', 'yt');
+      if (siteInput.value.trim()) addToList(siteInput, selectedSites, 'site-chips', 'site', normalizeUrl);
 
       const name = document.getElementById('name').value.trim();
       const email = document.getElementById('email').value.trim();
@@ -322,6 +613,8 @@
             name: name,
             email: email,
             interests: activeTags,
+            youtube_channels: selectedYoutubers,
+            site_links: selectedSites,
             expertise_level: expertise_level
           })
         });
@@ -332,10 +625,15 @@
           successDetail.textContent = data.message || `Confirmation email sent to ${email}.`;
           successMsg.classList.remove('hidden');
           form.reset();
+          selectedYoutubers.length = 0;
+          selectedSites.length = 0;
+          renderChips(selectedYoutubers, 'youtuber-chips', 'yt');
+          renderChips(selectedSites, 'site-chips', 'site');
           document.querySelectorAll('.tag-pill').forEach((p, idx) => {
             if (idx < 3) p.classList.add('active');
             else p.classList.remove('active');
           });
+          updateLivePreview(false);
           loadSubscriberCount();
         } else {
           errorDetail.textContent = data.detail || 'Could not complete subscription.';

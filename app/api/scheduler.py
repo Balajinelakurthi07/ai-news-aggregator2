@@ -96,6 +96,8 @@ def start_scheduler():
         id="daily_ai_pipeline",
         name="Daily AI News Pipeline (Scrape -> Digest -> Multi-User Dispatch)",
         replace_existing=True,
+        misfire_grace_time=3600,
+        coalesce=True,
     )
     scheduler.start()
     logger.info(f"APScheduler started: Daily pipeline scheduled at {hour:02d}:{minute:02d} UTC.")

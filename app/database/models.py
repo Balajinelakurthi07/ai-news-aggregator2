@@ -56,6 +56,19 @@ class Digest(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class CustomArticle(Base):
+    """Stores articles scraped from user-provided site links / RSS feeds."""
+    __tablename__ = "custom_articles"
+
+    guid = Column(String, primary_key=True)
+    title = Column(String, nullable=False)
+    url = Column(String, nullable=False)
+    source_url = Column(String, nullable=False)
+    description = Column(Text)
+    published_at = Column(DateTime, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class Subscriber(Base):
     """Stores newsletter subscribers who signed up via the web form."""
     __tablename__ = "subscribers"
@@ -64,6 +77,8 @@ class Subscriber(Base):
     email = Column(String, unique=True, nullable=False)
     name = Column(String, nullable=False)
     interests = Column(Text, nullable=True)          # comma-separated interests
+    youtube_channels = Column(Text, nullable=True)   # comma-separated YouTuber names/handles/IDs
+    site_links = Column(Text, nullable=True)         # comma-separated site/RSS URLs
     expertise_level = Column(String, default="intermediate")
     is_active = Column(Boolean, default=True)
     confirmed = Column(Boolean, default=False)       # email confirmed?
