@@ -2,11 +2,6 @@
 
 AI News Aggregator is an automated newsletter platform that collects AI updates from YouTube channels, OpenAI, Anthropic, and custom user-submitted sites, summarizes them with an LLM, and emails each subscriber a personalized daily briefing. It exists to cut through daily AI hype by ranking and formatting technical updates around each reader's chosen topics, creators, and skill level.
 
-## Demo
-
-<!-- Replace the placeholder below with your recorded GIF or screenshot -->
-![AI News Aggregator Demo](docs/demo-placeholder.png)
-
 ## Architecture
 
 ![AI News Aggregator Architecture](ai-news.png)
