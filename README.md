@@ -9,6 +9,8 @@ AI News Aggregator is an automated newsletter platform that collects AI updates 
 
 ## Architecture
 
+![AI News Aggregator Architecture](ai-news.png)
+
 ```mermaid
 flowchart LR
     Cron[Daily Cron Trigger] --> API[FastAPI App]
