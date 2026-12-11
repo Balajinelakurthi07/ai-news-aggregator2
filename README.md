@@ -11,30 +11,6 @@ AI News Aggregator is an automated newsletter platform that collects AI updates 
 
 ![AI News Aggregator Architecture](ai-news.png)
 
-```mermaid
-flowchart LR
-    Cron[Daily Cron Trigger] --> API[FastAPI App]
-    User[Web Subscriber] --> UI[Minimalist HTML UI]
-    UI --> API
-
-    subgraph AI_News_Aggregator[AI News Aggregator]
-        API --> DB[(PostgreSQL)]
-        API --> Runner[Pipeline Runner]
-        Runner --> YT[YouTube Scraper]
-        Runner --> Blogs[OpenAI and Anthropic]
-        Runner --> Sites[Custom Site Scraper]
-        YT --> DB
-        Blogs --> DB
-        Sites --> DB
-        DB --> Digest[Digest Agent]
-        Digest --> Curator[Curator Agent]
-        Curator --> EmailAgent[Email Agent]
-    end
-
-    EmailAgent --> SMTP[Gmail SMTP]
-    SMTP --> User
-```
-
 ## Key Engineering Decisions
 
 - **Fetch and summarize once, curate per subscriber**: `app/runner.py` and `app/services/process_digest.py` scrape and summarize new articles into the `digests` table once per run, while `app/services/process_email.py` caches those recent digests in memory and runs `CuratorAgent` and `EmailAgent` per confirmed subscriber inside isolated `try/except` blocks so one bad email never halts the batch.
