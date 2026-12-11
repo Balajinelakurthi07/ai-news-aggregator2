@@ -14,17 +14,21 @@ flowchart LR
     Cron[Daily Cron Trigger] --> API[FastAPI App]
     User[Web Subscriber] --> UI[Minimalist HTML UI]
     UI --> API
-    API --> DB[(PostgreSQL)]
-    API --> Runner[Pipeline Runner]
-    Runner --> YT[YouTube Scraper]
-    Runner --> Blogs[OpenAI and Anthropic]
-    Runner --> Sites[Custom Site Scraper]
-    YT --> DB
-    Blogs --> DB
-    Sites --> DB
-    DB --> Digest[Digest Agent]
-    Digest --> Curator[Curator Agent]
-    Curator --> EmailAgent[Email Agent]
+
+    subgraph AI_News_Aggregator[AI News Aggregator]
+        API --> DB[(PostgreSQL)]
+        API --> Runner[Pipeline Runner]
+        Runner --> YT[YouTube Scraper]
+        Runner --> Blogs[OpenAI and Anthropic]
+        Runner --> Sites[Custom Site Scraper]
+        YT --> DB
+        Blogs --> DB
+        Sites --> DB
+        DB --> Digest[Digest Agent]
+        Digest --> Curator[Curator Agent]
+        Curator --> EmailAgent[Email Agent]
+    end
+
     EmailAgent --> SMTP[Gmail SMTP]
     SMTP --> User
 ```
